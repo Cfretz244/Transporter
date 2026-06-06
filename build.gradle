@@ -32,6 +32,7 @@ subprojects {
     repositories {
         maven { url 'https://lazurite.dev/releases' }
         maven { url 'https://jitpack.io' }
+        maven { url 'https://api.modrinth.com/maven' }
         mavenLocal()
     }
 
