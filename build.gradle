@@ -23,16 +23,17 @@ subprojects {
 
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(17)
+            languageVersion = JavaLanguageVersion.of(21)
         }
 
         withSourcesJar()
     }
 
     repositories {
-        maven { url 'https://lazurite.dev/releases' }
-        maven { url 'https://jitpack.io' }
-        maven { url 'https://api.modrinth.com/maven' }
+        mavenCentral()
+        maven { name 'Fabric'; url 'https://maven.fabricmc.net/' }
+        maven { name 'Architectury'; url 'https://maven.architectury.dev/' }
+        maven { name 'Modrinth'; url 'https://api.modrinth.com/maven' }
         mavenLocal()
     }
 

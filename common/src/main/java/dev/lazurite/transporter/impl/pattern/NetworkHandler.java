@@ -13,7 +13,7 @@ import java.util.LinkedList;
 
 public interface NetworkHandler {
 
-    ResourceLocation IDENTIFIER = new ResourceLocation(Transporter.MODID, "pattern");
+    ResourceLocation IDENTIFIER = ResourceLocation.fromNamespaceAndPath(Transporter.MODID, "pattern");
 
     static void register() {
         PacketRegistry.registerServerbound(IDENTIFIER, NetworkHandler::onReceivePattern);

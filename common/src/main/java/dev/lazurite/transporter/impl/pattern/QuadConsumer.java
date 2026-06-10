@@ -1,9 +1,6 @@
 package dev.lazurite.transporter.impl.pattern;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.lazurite.transporter.api.Disassembler;
 import dev.lazurite.transporter.api.pattern.Pattern;
 import dev.lazurite.transporter.impl.compat.Sodium;
@@ -23,7 +20,7 @@ import java.util.List;
  * @see Disassembler
  * @see Quad
  */
-public class QuadConsumer extends BufferBuilder implements Pattern {
+public class QuadConsumer implements Pattern, VertexConsumer {
 
     protected final List<Quad> quads = new LinkedList<>();
     protected final List<Vec3> points = new LinkedList<>();
@@ -36,26 +33,28 @@ public class QuadConsumer extends BufferBuilder implements Pattern {
     }
 
     public QuadConsumer() {
-        super(0x200000);
-        this.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION);
-    }
-
-    @Override
-    public @NotNull VertexConsumer vertex(double x, double y, double z) {
-        points.add(new Vec3(x, y, z));
-        return this;
     }
 
     /**
-     * For every four points, create a new {@link Quad} and add it to quads.
+     * 1.21: {@code VertexConsumer} is now an interface (no {@code BufferBuilder} base, no
+     * {@code endVertex()}); {@code addVertex} both supplies the position and ends the prior vertex.
+     * Capture the position and, for every four points, emit a {@link Quad}.
      */
     @Override
-    public void endVertex() {
+    public @NotNull VertexConsumer addVertex(float x, float y, float z) {
+        points.add(new Vec3(x, y, z));
         if (points.size() >= 4) {
             quads.add(new Quad(points));
             points.clear();
         }
+        return this;
     }
+
+    @Override public @NotNull VertexConsumer setColor(int r, int g, int b, int a) { return this; }
+    @Override public @NotNull VertexConsumer setUv(float u, float v) { return this; }
+    @Override public @NotNull VertexConsumer setUv1(int u, int v) { return this; }
+    @Override public @NotNull VertexConsumer setUv2(int u, int v) { return this; }
+    @Override public @NotNull VertexConsumer setNormal(float x, float y, float z) { return this; }
 
     @Override
     public List<Quad> getQuads() {
