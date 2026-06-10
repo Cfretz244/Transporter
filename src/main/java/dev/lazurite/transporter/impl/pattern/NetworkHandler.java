@@ -7,13 +7,13 @@ import dev.lazurite.transporter.api.pattern.Pattern;
 import dev.lazurite.transporter.impl.Transporter;
 import dev.lazurite.transporter.impl.buffer.PatternBufferImpl;
 import dev.lazurite.transporter.impl.pattern.model.Quad;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.LinkedList;
 
 public interface NetworkHandler {
 
-    ResourceLocation IDENTIFIER = ResourceLocation.fromNamespaceAndPath(Transporter.MODID, "pattern");
+    Identifier IDENTIFIER = Identifier.fromNamespaceAndPath(Transporter.MODID, "pattern");
 
     static void register() {
         PacketRegistry.registerServerbound(IDENTIFIER, NetworkHandler::onReceivePattern);
