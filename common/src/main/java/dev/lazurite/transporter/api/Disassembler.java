@@ -7,6 +7,8 @@ import dev.lazurite.transporter.impl.pattern.NetworkHandler;
 import dev.lazurite.transporter.impl.pattern.BufferEntry;
 import dev.lazurite.transporter.impl.pattern.QuadConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
@@ -82,12 +84,17 @@ public interface Disassembler {
         }
 
         var consumer = QuadConsumer.create();
-        Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity)
-                .render(entity, 0, 0, transformation, consumer.asProvider(), 0);
+        renderEntity(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity), entity, transformation, consumer);
 
         var entry = new BufferEntry(consumer, Pattern.Type.ENTITY, BuiltInRegistries.ENTITY_TYPE.getId(entity.getType()));
         NetworkHandler.sendPattern(entry);
         return entry;
+    }
+
+    /* Entity renderers consume an extracted EntityRenderState since 1.21.2 rather than the live entity. */
+    private static <T extends Entity, S extends EntityRenderState> void renderEntity(EntityRenderer<? super T, S> renderer, T entity, PoseStack transformation, QuadConsumer consumer) {
+        var state = renderer.createRenderState(entity, 0);
+        renderer.render(state, transformation, consumer.asProvider(), 0);
     }
 
     static Pattern getItem(Item item) {
