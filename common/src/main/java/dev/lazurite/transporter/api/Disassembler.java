@@ -7,9 +7,11 @@ import dev.lazurite.transporter.impl.pattern.NetworkHandler;
 import dev.lazurite.transporter.impl.pattern.BufferEntry;
 import dev.lazurite.transporter.impl.pattern.QuadConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -45,8 +47,8 @@ public interface Disassembler {
         var consumer = QuadConsumer.create();
         var model = client.getBlockRenderer().getBlockModel(blockState);
 
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer()
-                .renderModel(transformation.last(), consumer, blockState, model, 0, 0, 0, 0, 0);
+        // 1.21.5: block models are BlockStateModels and renderModel is a static helper.
+        ModelBlockRenderer.renderModel(transformation.last(), consumer, model, 0, 0, 0, 0, 0);
 
         var entry = new BufferEntry(consumer, Pattern.Type.BLOCK, Block.getId(blockState));
         NetworkHandler.sendPattern(entry);
@@ -66,7 +68,8 @@ public interface Disassembler {
         var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity);
 
         if (renderer != null) {
-            renderer.render(blockEntity, 0, transformation, consumer.asProvider(), 0, 0);
+            // 1.21.6: BlockEntityRenderer.render gained the camera position.
+            renderer.render(blockEntity, 0, transformation, consumer.asProvider(), 0, 0, Vec3.ZERO);
         }
 
         var entry = new BufferEntry(consumer, Pattern.Type.BLOCK, Block.getId(blockEntity.getBlockState()));
